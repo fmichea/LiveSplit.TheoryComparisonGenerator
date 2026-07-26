@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Xml;
 using LiveSplit.Model;
 using LiveSplit.UI;
@@ -83,17 +84,34 @@ namespace LiveSplit.TheoryComparisonGenerator.Comparisons
             return value;
         }
 
+        private static readonly string[] TimeFormats =
+        {
+            @"d\.hh\:mm\:ss\.fff", @"d\.hh\:mm\:ss",
+            @"hh\:mm\:ss\.fff",    @"h\:mm\:ss\.fff",
+            @"hh\:mm\:ss",         @"h\:mm\:ss",
+            @"mm\:ss\.fff",        @"m\:ss\.fff",
+            @"mm\:ss",             @"m\:ss",
+            @"ss\.fff",            @"ss",
+        };
+
         private static Time makeTimeFromString(string target)
         {
-            try
+            if (string.IsNullOrWhiteSpace(target)) return Time.Zero;
+
+            var normalized = target.Trim().Replace(',', '.');
+
+            if (TimeSpan.TryParse(normalized, CultureInfo.InvariantCulture, out var timeSpan))
             {
-               var timeSpan = TimeSpan.Parse(target);
                 return new Time(timeSpan, timeSpan);
             }
-            catch
+
+            if (TimeSpan.TryParseExact(
+                    normalized, TimeFormats, CultureInfo.InvariantCulture, TimeSpanStyles.None, out timeSpan))
             {
-                return Time.Zero;
+                return new Time(timeSpan, timeSpan);
             }
+
+            return Time.Zero;
         }
     }
 
