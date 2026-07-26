@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -33,6 +34,7 @@ namespace LiveSplit.UI.Components
             Data = new ComparisonData(splits_name, "", "");
             CurrentState = State;
             ComparisonsList = comparisonSettings;
+            txtTargetTime.Culture = CultureInfo.InvariantCulture;
         }
 
         private void txtAltName_TextChanged(object sender, EventArgs e)
@@ -51,6 +53,7 @@ namespace LiveSplit.UI.Components
 
         private void txtTargetTime_TextChanged(object sender, EventArgs e)
         {
+            if (Data == null) return;
 
             var newText = txtTargetTime.Text;
 
